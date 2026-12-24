@@ -42,7 +42,9 @@ services:
   db:
     image: postgres:13
     ports:
-      - 5432:5432
+      # Only reachable from the server itself; the portal and gsheet2db use the internal name "db".
+      # From your PC use an SSH tunnel: ssh -L 5432:127.0.0.1:5432 <user>@<server>
+      - "127.0.0.1:5432:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
     environment:
@@ -54,7 +56,8 @@ services:
   portainer:
     image: portainer/portainer-ce:2.17.1
     ports:
-      - 9000:9000
+      # Reached through the web proxy (Portainer domain), not directly from the internet
+      - "127.0.0.1:9000:9000"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - portainer_data:/data
@@ -66,8 +69,9 @@ services:
       - ${MQTT_CONFIG_FILE:-./mosquitto.conf}:/mosquitto/config/mosquitto.conf
       - mqtt_data:/mosquitto/data
     ports:
-      - 1883:1883
-      - 9001:9001
+      # Browsers use wss://mqtt.rssi.in through the web proxy (port 9001); plain MQTT (1883) is not used
+      - "127.0.0.1:1883:1883"
+      - "127.0.0.1:9001:9001"
     restart: unless-stopped
 
 volumes:
