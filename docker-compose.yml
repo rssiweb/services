@@ -42,8 +42,9 @@ services:
   db:
     image: postgres:13
     ports:
-      # Open to the internet for local development (TODO: switch to an SSH tunnel and use "127.0.0.1:5432:5432")
-      - 5432:5432
+      # Only reachable from the server itself. The portal and gsheet2db use the internal name "db";
+      # local development reaches it through the dbtunnel service in docker-compose.override.yml.
+      - "127.0.0.1:5432:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
     environment:
